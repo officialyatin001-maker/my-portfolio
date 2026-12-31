@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Marks Calculator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #10172a, #253b80);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+.container {
+    background: white;
+    width: 100%;
+    max-width: 480px;
+    padding: 32px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+}
+
+h1 {
+    text-align: center;
+    color: #253b80;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-top: 14px;
+    color: #333;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #536dfe;
+    box-shadow: 0 0 5px #536dfe55;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+button {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.calculate {
+    background: #354fc5;
+    color: white;
+}
+
+.reset {
+    background: #e8eaf6;
+    color: #253b80;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+#result {
+    display: none;
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 12px;
+    background: #f1f4ff;
+    color: #253b80;
+    line-height: 2;
+}
+
+#result h2 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+#result p {
+    border-bottom: 1px solid #dce2fa;
+}
+
+.status {
+    font-size: 19px;
+    font-weight: bold;
+    text-align: center;
+}
+
+@media(max-width: 400px) {
+    .container {
+        padding: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Student Marks Calculator</h1>
+<a href="index.html" style="display:block; text-align:center; margin-bottom:20px; color:#354fc5;">
+    ← Back to Portfolio
+</a>
+<p class="subtitle">Calculate your academic performance</p>
+
+<label>Student Name</label>
+<input type="text" id="student" placeholder="Enter your name">
+
+<label>Subject 1</label>
+<input type="number" id="m1" placeholder="Marks out of 100" min="0" max="100">
+
+<label>Subject 2</label>
+<input type="number" id="m2" placeholder="Marks out of 100" min="0" max="100">
+
+<label>Subject 3</label>
+<input type="number" id="m3" placeholder="Marks out of 100" min="0" max="100">
+
+<label>Subject 4</label>
+<input type="number" id="m4" placeholder="Marks out of 100" min="0" max="100">
+
+<label>Subject 5</label>
+<input type="number" id="m5" placeholder="Marks out of 100" min="0" max="100">
+
+<div class="buttons">
+    <button class="calculate" onclick="calculate()">Calculate</button>
+    <button class="reset" onclick="resetForm()">Reset</button>
+</div>
+
+<div id="result"></div>
+<button id="downloadBtn" class="calculate" onclick="downloadPDF()" style="display:none; width:100%; margin-top:12px;">
+    Download Result as PDF
+</button>
+
+</div>
+
+<script>
+function calculate() {
+
+    let name = document.getElementById("student").value.trim();
+
+    let marks = [];
+
+    for (let i = 1; i <= 5; i++) {
+        let value = document.getElementById("m" + i).value;
+
+        if (value === "" || Number(value) < 0 || Number(value) > 100) {
+            alert("Please enter valid marks between 0 and 100 in all subjects.");
+            return;
+        }
+
+        marks.push(Number(value));
+    }
+
+    if (name === "") {
+        alert("Please enter student name.");
+        return;
+    }
+
+    let total = marks.reduce((a, b) => a + b, 0);
+    let percentage = total / 5;
+
+    let grade;
+
+    if (percentage >= 90) grade = "A+";
+    else if (percentage >= 80) grade = "A";
+    else if (percentage >= 70) grade = "B";
+    else if (percentage >= 60) grade = "C";
+    else if (percentage >= 40) grade = "D";
+    else grade = "F";
+
+    let status = marks.some(m => m < 33) ? "Fail" : "Pass";
+
+    let result = document.getElementById("result");
+
+    result.style.display = "block";
+    document.getElementById("downloadBtn")
+    .style.display = "block";
+
+    result.innerHTML = `
+        <h2>Result Summary</h2>
+        <p><strong>Student:</strong> ${name.replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;',
+            '"': '&quot;', "'": '&#39;'
+        })[c])}</p>
+        <p><strong>Total Marks:</strong> ${total} / 500</p>
+        <p><strong>Percentage:</strong> ${percentage.toFixed(2)}%</p>
+        <p><strong>Grade:</strong> ${grade}</p>
+        <div class="status">Result: ${status}</div>
+    `;
+}
+
+function resetForm() {
+    document.querySelectorAll("input").forEach(input => input.value = "");
+    document.getElementById("result").style.display = "none";
+    document.getElementById("downloadBtn") .style.display = "none";
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const result = document.getElementById("result");
+
+    doc.setFontSize(20);
+    doc.text("Student Result Report", 20, 25);
+
+    doc.setFontSize(12);
+
+    let lines = result.innerText.split("\n").filter(line => line.trim() !== "");
+
+    let y = 45;
+
+    lines.forEach(line => {
+        doc.text(line, 20, y);
+        y += 12;
+    });
+
+    doc.save("Student-Result.pdf");
+}
+</script>
+</body>
+</html>
